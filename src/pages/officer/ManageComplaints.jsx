@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { db, auth } from "../../firebase/firebase";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
-
+import { ArrowLeft } from "lucide-react";
 function ManageComplaints() {
   const [complaints, setComplaints] = useState([]);
   const navigate = useNavigate();
@@ -37,6 +37,13 @@ function ManageComplaints() {
 
   return (
     <div className="min-h-screen bg-[#0d0814] text-white p-10">
+       <button
+  onClick={() => navigate("/officer/dashboard")}
+  className="flex items-center gap-2 bg-[#241835] border border-purple-600/30 hover:bg-[#6f06f9] transition px-4 py-2 rounded-lg text-white mb-6"
+>
+  <ArrowLeft size={18} />
+  Back
+</button>
       <h2 className="text-3xl font-bold text-[#CCFF00] mb-6">Manage Complaints</h2>
 
       {complaints.length === 0 ? (
