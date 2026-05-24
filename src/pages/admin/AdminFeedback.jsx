@@ -14,102 +14,81 @@ import {
 } from "recharts";
 
 function Feedback() {
-
   const [feedbacks, setFeedbacks] = useState([]);
   const [chartData, setChartData] = useState([]);
 
   useEffect(() => {
-  fetchFeedback();
-}, [fetchFeedback]);
+    const isPositive = (message = "") => {
+      const positiveWords = [
+        "good",
+        "great",
+        "thank",
+        "excellent",
+        "nice",
+        "happy",
+        "resolved",
+        "fast"
+      ];
 
-  /* ================= FETCH FEEDBACK ================= */
+      return positiveWords.some((word) =>
+        message.toLowerCase().includes(word)
+      );
+    };
 
-  const fetchFeedback = async () => {
+    const processChartData = (data) => {
+      const deptStats = {};
 
-    const snapshot = await getDocs(collection(db, "feedback"));
+      data.forEach((f) => {
+        const dept = f.department || "Unknown";
 
-    const list = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data()
-    }));
+        if (!deptStats[dept]) {
+          deptStats[dept] = {
+            department: dept,
+            positive: 0,
+            negative: 0
+          };
+        }
 
-    setFeedbacks(list);
+        if (isPositive(f.message || "")) {
+          deptStats[dept].positive += 1;
+        } else {
+          deptStats[dept].negative += 1;
+        }
+      });
 
-    processChartData(list);
+      setChartData(Object.values(deptStats));
+    };
 
-  };
+    const fetchFeedback = async () => {
+      const snapshot = await getDocs(collection(db, "feedback"));
 
-  /* ================= SENTIMENT CHECK ================= */
+      const list = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data()
+      }));
 
-  const isPositive = (message) => {
+      setFeedbacks(list);
+      processChartData(list);
+    };
 
-    const positiveWords = [
-      "good",
-      "great",
-      "thank",
-      "excellent",
-      "nice",
-      "happy",
-      "resolved",
-      "fast"
-    ];
-
-    message = message.toLowerCase();
-
-    return positiveWords.some((word) => message.includes(word));
-  };
-
-  /* ================= CREATE GRAPH DATA ================= */
-
-  const processChartData = (data) => {
-
-    const deptStats = {};
-
-    data.forEach((f) => {
-
-      const dept = f.department || "Unknown";
-
-      if (!deptStats[dept]) {
-        deptStats[dept] = { department: dept, positive: 0, negative: 0 };
-      }
-
-      if (isPositive(f.message)) {
-        deptStats[dept].positive += 1;
-      } else {
-        deptStats[dept].negative += 1;
-      }
-
-    });
-
-    setChartData(Object.values(deptStats));
-
-  };
+    fetchFeedback();
+  }, []);
 
   return (
-
     <div style={{ padding: "25px", color: "#e5e7eb" }}>
-
-      <h1 style={{ color: "#ccff00" }}><b>Citizen Feedback Dashboard</b></h1>
-
-      {/* ================= GRAPH ================= */}
+      <h1 style={{ color: "#ccff00" }}>
+        <b>Citizen Feedback Dashboard</b>
+      </h1>
 
       <div style={chartContainer}>
-
         <h2 style={{ marginBottom: "15px", color: "#f9fafb" }}>
           Department-wise Feedback Analysis
         </h2>
 
         <ResponsiveContainer width="100%" height={300}>
-
           <BarChart data={chartData}>
-
             <CartesianGrid strokeDasharray="3 3" stroke="#444" />
-
-            <XAxis
-              dataKey="department"
-              stroke="#ddd"
-            />
-
+            <XAxis dataKey="department" stroke="#ddd" />
             <YAxis stroke="#ddd" />
 
             <Tooltip
@@ -121,54 +100,33 @@ function Feedback() {
             />
 
             <Legend />
-
-            <Bar dataKey="positive" fill="#10b981" name="Positive" />
-
-            <Bar dataKey="negative" fill="#ef4444" name="Negative" />
-
+            <Bar dataKey="positive" fill="#10b981" />
+            <Bar dataKey="negative" fill="#ef4444" />
           </BarChart>
-
         </ResponsiveContainer>
-
       </div>
-
-      {/* ================= FEEDBACK LIST ================= */}
 
       <h2 style={{ marginTop: "40px", color: "#ccff00" }}>
         Citizen Messages
       </h2>
 
       <div style={grid}>
-
         {feedbacks.map((f) => (
-
           <div key={f.id} style={card}>
-
             <p><b>Department:</b> {f.department}</p>
-
             <p><b>Email:</b> {f.email}</p>
-
-            <p><b>Message:</b></p>
-
-            <p style={{ color: "#cbd5e1" }}>{f.message}</p>
-
+            <p>{f.message}</p>
             <p style={dateText}>
-              {f.createdat?.toDate().toLocaleString()}
+              {f.createdat?.toDate?.().toLocaleString()}
             </p>
-
           </div>
-
         ))}
-
       </div>
-
     </div>
-
   );
 }
 
-/* ================= STYLES ================= */
-
+/* styles same as yours */
 const chartContainer = {
   background: "#241835",
   padding: "20px",
@@ -189,7 +147,6 @@ const card = {
   padding: "18px",
   borderRadius: "12px",
   border: "1px solid rgba(147,51,234,0.3)",
-  boxShadow: "0 6px 18px rgba(0,0,0,0.4)",
   color: "#e5e7eb"
 };
 
