@@ -28,7 +28,7 @@ import AdminFeedback from "./pages/admin/AdminFeedback"; // Make sure AdminFeedb
 import PrivateRoute from "./routes/PrivateRoute";
 import Login from "./components/auth/Login";
 import Register from "./components/auth/Register";
-import MobileLogin from "./components/auth/MobileLogin";
+// import MobileLogin from "./components/auth/MobileLogin";
 
 function App() {
   const userRole = localStorage.getItem("role") || "citizen";
@@ -73,7 +73,7 @@ function App() {
         {/* Public Routes */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/mobile-login" element={<MobileLogin />} />
+        {/* <Route path="/mobile-login" element={<MobileLogin />} /> */}
 
         {/* Citizen Dashboard */}
         <Route
