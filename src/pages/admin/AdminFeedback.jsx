@@ -19,8 +19,8 @@ function Feedback() {
   const [chartData, setChartData] = useState([]);
 
   useEffect(() => {
-    fetchFeedback();
-  }, []);
+  fetchFeedback();
+}, [fetchFeedback]);
 
   /* ================= FETCH FEEDBACK ================= */
 
